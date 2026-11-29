@@ -6,6 +6,7 @@ import java.time.Instant;
 import java.util.*;
 import jp.kusakari.ec.auth.*;
 import jp.kusakari.ec.common.web.ApiException;
+import jp.kusakari.ec.common.web.TextInput;
 import jp.kusakari.ec.notification.persistence.entity.NotificationEntity;
 import jp.kusakari.ec.notification.service.NotificationService;
 import jp.kusakari.ec.store.persistence.entity.OrganizationEntity;
@@ -27,11 +28,12 @@ public class StoreApplicationService {
   private final StoreApplicationRepository applications;
   private final NotificationService notices;
 
+  /** company, contact and address are checked in {@link #submit} after removing spaces, full-width ones included. */
   public record Input(
-    @NotBlank @Size(max = 100) String company,
-    @NotBlank @Size(max = 100) String contact,
+    @NotNull String company,
+    @NotNull String contact,
     @NotBlank @Email @Size(max = 200) String email,
-    @NotBlank @Size(max = 200) String address,
+    @NotNull String address,
     @NotBlank @Pattern(regexp = "[0-9+() -]{1,30}") String phone
   ) {}
 
@@ -86,10 +88,10 @@ public class StoreApplicationService {
       .replace('\n', '_');
     var a = new StoreApplicationEntity(
       member.getId(),
-      in.company(),
-      in.contact(),
+      TextInput.required(in.company(), 100),
+      TextInput.required(in.contact(), 100),
       in.email(),
-      in.address(),
+      TextInput.required(in.address(), 200),
       in.phone(),
       name.substring(0, Math.min(200, name.length())),
       type,

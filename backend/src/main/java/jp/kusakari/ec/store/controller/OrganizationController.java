@@ -1,7 +1,6 @@
 package jp.kusakari.ec.store.controller;
 
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import java.util.List;
@@ -18,8 +17,8 @@ public class OrganizationController {
 
   private final OrganizationSuspensionService service;
 
-  /** 受付停止とまとめてキャンセルは理由が必須。 */
-  public record ReasonRequest(@NotBlank @Size(max = 500) String reason) {}
+  /** 受付停止とまとめてキャンセルは理由が必須。全角スペースも含めて前後の空白を除いてから、サービスで確かめる。 */
+  public record ReasonRequest(@NotNull String reason) {}
 
   /** 取り消し・再開の理由は任意。 */
   public record ResumeRequest(@NotNull @Size(max = 500) String reason) {}

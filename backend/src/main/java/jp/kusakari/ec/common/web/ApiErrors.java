@@ -12,6 +12,9 @@ public class ApiErrors {
 
   public record ErrorView(String code, String message) {}
 
+  public static final String INVALID_INPUT = "INVALID_INPUT";
+  public static final String INVALID_INPUT_MESSAGE = "入力内容・文字数・数値の範囲を確認してください。";
+
   @ExceptionHandler(ApiException.class)
   public ResponseEntity<ErrorView> business(ApiException error) {
     return ResponseEntity.status(error.status()).body(new ErrorView(error.code(), error.getMessage()));
@@ -24,9 +27,7 @@ public class ApiErrors {
     org.springframework.web.method.annotation.HandlerMethodValidationException.class,
   })
   public ResponseEntity<ErrorView> invalid(Exception error) {
-    return ResponseEntity.badRequest().body(
-      new ErrorView("INVALID_INPUT", "入力内容・文字数・数値の範囲を確認してください。")
-    );
+    return ResponseEntity.badRequest().body(new ErrorView(INVALID_INPUT, INVALID_INPUT_MESSAGE));
   }
 
   @ExceptionHandler(org.springframework.web.multipart.MaxUploadSizeExceededException.class)

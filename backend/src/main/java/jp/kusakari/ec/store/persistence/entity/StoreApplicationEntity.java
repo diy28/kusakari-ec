@@ -90,10 +90,10 @@ public class StoreApplicationEntity {
   ) {
     this.id = java.util.UUID.randomUUID().toString();
     this.memberId = memberId;
-    this.company = company.trim();
-    this.contact = contact.trim();
+    this.company = company.strip();
+    this.contact = contact.strip();
     this.email = email;
-    this.address = address.trim();
+    this.address = address.strip();
     this.phone = phone;
     this.documentName = documentName;
     this.documentType = documentType;
@@ -109,7 +109,7 @@ public class StoreApplicationEntity {
 
   public void reject(String reason) {
     status = REJECTED;
-    this.reason = reason.trim();
+    this.reason = reason.strip();
     reviewedAt = Instant.now();
   }
 

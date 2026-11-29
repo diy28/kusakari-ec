@@ -2,8 +2,7 @@ package jp.kusakari.ec.store.controller;
 
 import jakarta.validation.Valid;
 import java.util.*;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.NotNull;
 import jp.kusakari.ec.store.service.StoreClosureService;
 import jp.kusakari.ec.store.service.StoreService;
 import lombok.RequiredArgsConstructor;
@@ -16,8 +15,8 @@ public class StoreController {
   private final StoreService service;
   private final StoreClosureService closures;
 
-  /** 運営のまとめてキャンセルの理由。購入者への通知と、注文の回答の欄に入る。 */
-  public record CancellationRequest(@NotBlank @Size(max = 500) String reason) {}
+  /** 運営のまとめてキャンセルの理由。購入者への通知と、注文の回答の欄に入る。空白だけの理由はサービスで断る。 */
+  public record CancellationRequest(@NotNull String reason) {}
 
   @GetMapping("/api/stores/{id}")
   public StoreService.Profile get(@PathVariable long id) {

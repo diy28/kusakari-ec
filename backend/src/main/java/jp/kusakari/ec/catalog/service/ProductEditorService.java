@@ -12,6 +12,7 @@ import jp.kusakari.ec.catalog.persistence.repository.InventoryRepository;
 import jp.kusakari.ec.catalog.persistence.repository.MaterialProductRepository;
 import jp.kusakari.ec.catalog.persistence.repository.ProductRepository;
 import jp.kusakari.ec.common.web.ApiException;
+import jp.kusakari.ec.common.web.TextInput;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
@@ -39,6 +40,7 @@ public class ProductEditorService {
     categories.require(input.getCategory());
     // A new product is listed with at least one in stock; only an edit may set 0 to mark it sold out (issue #72).
     if (input.getStock() < 1) throw new ApiException(400, "STOCK_REQUIRED", "在庫は1以上にしてください。");
+    requireText(input);
     ProductEntity product = mapper.toEntity(input);
     product.setId(UUID.randomUUID().toString());
     // 追加した人は登録したときだけ入れる（編集では変えない）。
@@ -77,6 +79,7 @@ public class ProductEditorService {
     }
     int expected = input.getExpectedStock() == null ? input.getStock() : input.getExpectedStock();
     if (stock.getQuantity() != expected) throw SellerProductService.stockChanged(stock.getQuantity());
+    requireText(input);
     var previousProfile = product.getPlantModelProfile();
     boolean profileProvided = input.isPlantModelProfileProvided();
     if (!input.isPlantModelProfileProvided()) input.setPlantModelProfile(previousProfile);
@@ -88,6 +91,12 @@ public class ProductEditorService {
     inventory.save(stock);
     linkMaterial(product);
     return catalog.product(id);
+  }
+
+  /** A name or description of spaces only, full-width ones included, is refused. */
+  private static void requireText(ProductRequest input) {
+    input.setName(TextInput.required(input.getName(), 120));
+    input.setDescription(TextInput.required(input.getDescription(), 5000));
   }
 
   private void resolveModel(

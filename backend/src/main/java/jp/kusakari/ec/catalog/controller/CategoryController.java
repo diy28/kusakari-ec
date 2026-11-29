@@ -13,7 +13,8 @@ public class CategoryController {
 
   private final CategoryService service;
 
-  public record Input(@NotNull @Size(max = 30) String previous, @NotBlank @Size(max = 30) String name) {}
+  // The service checks the name after removing surrounding spaces, including full-width ones (EC-A07 5a).
+  public record Input(@NotNull @Size(max = 30) String previous, @NotNull String name) {}
 
   @GetMapping("/api/categories")
   public List<String> list() {

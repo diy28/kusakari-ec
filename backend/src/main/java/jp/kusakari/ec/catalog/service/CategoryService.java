@@ -6,6 +6,7 @@ import jp.kusakari.ec.auth.AuthService;
 import jp.kusakari.ec.catalog.persistence.entity.CategoryEntity;
 import jp.kusakari.ec.catalog.persistence.repository.*;
 import jp.kusakari.ec.common.web.ApiException;
+import jp.kusakari.ec.common.web.TextInput;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -26,8 +27,8 @@ public class CategoryService {
 
   public void save(String previous, String input) {
     auth.requireAdmin();
-    String name = input.trim();
-    if (name.isEmpty()) throw new ApiException(400, "INVALID_CATEGORY", "カテゴリ名を入力してください。");
+    // A name of spaces only, full-width ones included, is refused (EC-A07 5a).
+    String name = TextInput.required(input, 30);
     if (name.equals(previous)) return;
     var existing = categories.lock(name);
     if (existing.filter(CategoryEntity::isAvailable).isPresent()) throw new ApiException(
