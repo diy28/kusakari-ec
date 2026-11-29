@@ -34,11 +34,10 @@ import { ProductManager } from '../components/ProductManager';
 import { SellerStoreSelect } from '../components/SellerStoreSelect';
 import { SellerStoresPage } from './SellerStores';
 import { PageLink } from './Common';
-import { buyerOnlyMessage, canSell, isShopAccount } from '../auth';
+import { buyerOnlyMessage, canSell, isShopAccount, redirectToLogin } from '../auth';
 import { WorkspaceSidebar } from './WorkspaceSidebar';
 import { navigate } from './navigation';
 import { useAuth } from '../useAuth';
-import { AuthPanel } from '../components/AuthPanel';
 /** @typedef {import('./WorkspaceSidebar').MenuItem} MenuItem */
 /** @type {MenuItem} */
 const noticeItem = ['/seller/notifications', '出店者通知', Bell];
@@ -121,6 +120,15 @@ export function Workspace({ shop, path, header }) {
   const applicationLink = applications.data?.length
     ? [applicationPaths.status, '出店申請状況']
     : [applicationPaths.form, '出店申請'];
+  // Issue #209: like the cart (#10), a signed-out visitor goes to the login card and returns to this page afterwards.
+  // Only the public store page and the sign-up and password-reset pages are shown signed out; unknown URLs ask for login too.
+  const publicStore = path.startsWith('/store/');
+  const loginRequired = Boolean(
+    session && !session.authenticated && !publicStore && !['/account/register', '/account/reset'].includes(path),
+  );
+  useEffect(() => {
+    if (loginRequired) redirectToLogin();
+  }, [loginRequired]);
   if (error)
     return (
       <>
@@ -130,27 +138,17 @@ export function Workspace({ shop, path, header }) {
         </main>
       </>
     );
-  if (!session)
+  if (!session || loginRequired)
     return (
       <>
         {header}
         <main>ログイン状態を確認しています。</main>
       </>
     );
-  const publicStore = path.startsWith('/store/');
   const operatorSales = path.match(/^\/operator\/stores\/(\d+)\/sales$/);
   const application = path === applicationPaths.form || path === applicationPaths.status;
   const seller = path.startsWith('/seller') && !application;
   const operator = path.startsWith('/operator');
-  if (!publicStore && !session.authenticated && !['/account/register', '/account/reset'].includes(path))
-    return (
-      <>
-        {header}
-        <main>
-          <AuthPanel />
-        </main>
-      </>
-    );
   if ((seller && !canSell(session)) || (operator && session.accountType !== 'ADMIN'))
     return (
       <>
