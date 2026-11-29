@@ -4,7 +4,12 @@ import base from './playwright.custom-login.config.js';
 
 export default defineConfig({
   ...base,
-  testMatch: ['business*.spec.js', 'custom-login.spec.js', 'login-required-cart.spec.js'],
+  testMatch: [
+    'business*.spec.js',
+    'custom-login.spec.js',
+    'login-required-cart.spec.js',
+    'login-required-workspace.spec.js',
+  ],
   timeout: 180000,
   expect: { timeout: 20000 },
   workers: 1,
