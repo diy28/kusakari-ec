@@ -18,7 +18,7 @@ public class DeliveryService {
       .map(contact ->
         new DetailsView(
           paymentMethod,
-          contact.getRecipientName().trim(),
+          contact.getRecipientName().strip(),
           contact.getRecipientPhone(),
           contact.getContactEmail()
         )

@@ -54,7 +54,8 @@ public class MemberService {
   }
 
   public PickupContact savePickupContact(PickupContact input) {
-    var name = input.recipientName().trim();
+    // The name is optional; strip() also removes full-width spaces, so spaces only are saved as no name.
+    var name = input.recipientName().strip();
     var contact = new PickupContactEntity(auth.current().getId(), name, input.recipientPhone(), input.contactEmail());
     pickupContacts.save(contact);
     return new PickupContact(name, input.recipientPhone(), input.contactEmail());

@@ -38,7 +38,7 @@ public class OrderService {
       "ORDER_FIXED",
       "受付中の注文のみ編集できます。"
     );
-    order.changeRecipient(request.recipientName().trim(), request.recipientPhone(), request.contactEmail());
+    order.changeRecipient(request.recipientName().strip(), request.recipientPhone(), request.contactEmail());
     return view(order);
   }
 
