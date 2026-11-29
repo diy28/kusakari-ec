@@ -159,7 +159,7 @@ public class OrderEntity {
 
   public void requestCancellation(String reason) {
     cancellationStatus = "PENDING";
-    cancellationReason = reason.trim();
+    cancellationReason = reason.strip();
     cancellationResponse = "";
     cancellationAt = Instant.now();
   }
@@ -170,7 +170,7 @@ public class OrderEntity {
       cancelledByMemberId = decidedByMemberId;
     }
     cancellationStatus = approved ? "APPROVED" : "REJECTED";
-    cancellationResponse = reason.trim();
+    cancellationResponse = reason.strip();
     cancellationAt = Instant.now();
   }
 
@@ -181,7 +181,7 @@ public class OrderEntity {
   public void cancelByOperator(String operatorMemberId, String reason) {
     status = "CANCELLED";
     cancelledByMemberId = operatorMemberId;
-    cancellationResponse = reason.trim();
+    cancellationResponse = reason.strip();
     cancellationAt = Instant.now();
   }
 

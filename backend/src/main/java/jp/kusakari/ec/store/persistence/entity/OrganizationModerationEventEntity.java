@@ -45,7 +45,7 @@ public class OrganizationModerationEventEntity {
   public OrganizationModerationEventEntity(long organizationId, String eventType, String reason, String actorMemberId) {
     this.organizationId = organizationId;
     this.eventType = eventType;
-    this.reason = reason.trim();
+    this.reason = reason.strip();
     this.actorMemberId = actorMemberId;
   }
 }

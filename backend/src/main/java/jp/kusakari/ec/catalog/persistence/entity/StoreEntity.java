@@ -88,12 +88,12 @@ public class StoreEntity {
   }
 
   public void updateProfile(String name, String contact, String email, String address, String hours, String story) {
-    this.name = name.trim();
-    this.contact = contact.trim();
+    this.name = name.strip();
+    this.contact = contact.strip();
     this.email = email;
-    this.address = address.trim();
-    this.hours = hours.trim();
-    this.story = story.trim();
+    this.address = address.strip();
+    this.hours = hours.strip();
+    this.story = story.strip();
   }
 
   public void changePublished(boolean published) {

@@ -7,6 +7,7 @@ import jp.kusakari.ec.commerce.mapper.OrderResponseMapper;
 import jp.kusakari.ec.commerce.persistence.entity.*;
 import jp.kusakari.ec.commerce.persistence.repository.*;
 import jp.kusakari.ec.common.web.ApiException;
+import jp.kusakari.ec.common.web.TextInput;
 import jp.kusakari.ec.notification.persistence.entity.NotificationEntity;
 import jp.kusakari.ec.notification.service.NotificationService;
 import jp.kusakari.ec.payment.service.RefundService;
@@ -78,8 +79,9 @@ public class OrderWorkflowService {
     return storeView(order);
   }
 
-  public OrderView requestCancellation(String id, String reason) {
+  public OrderView requestCancellation(String id, String input) {
     auth.requireBuyer();
+    String reason = TextInput.required(input, 500);
     var order = orders.lockOrder(id).orElseThrow(this::missing);
     requireBuyer(order);
     if (!order.getStatus().equals("ACCEPTED") || order.getCancellationStatus().equals("PENDING")) conflict();

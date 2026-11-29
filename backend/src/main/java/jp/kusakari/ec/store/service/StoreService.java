@@ -1,7 +1,6 @@
 package jp.kusakari.ec.store.service;
 
 import jakarta.validation.constraints.Email;
-import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import java.time.Instant;
@@ -12,6 +11,7 @@ import jp.kusakari.ec.auth.AuthService;
 import jp.kusakari.ec.catalog.persistence.entity.StoreEntity;
 import jp.kusakari.ec.catalog.persistence.repository.StoreRepository;
 import jp.kusakari.ec.common.web.ApiException;
+import jp.kusakari.ec.common.web.TextInput;
 import jp.kusakari.ec.moderation.dto.ModerationDtos;
 import jp.kusakari.ec.store.persistence.entity.OrganizationEntity;
 import jp.kusakari.ec.store.persistence.repository.OrganizationRepository;
@@ -60,15 +60,28 @@ public class StoreService {
     ModerationDtos.Warning warning
   ) {}
 
+  /** name, address and hours are checked by {@link #required} after removing spaces, full-width ones included. */
   public record Input(
     long revision,
-    @NotBlank @Size(max = 100) String name,
+    @NotNull String name,
     @NotNull @Size(max = 100) String contact,
     @NotNull @Email @Size(max = 200) String email,
-    @NotBlank @Size(max = 200) String address,
-    @NotBlank @Size(max = 80) String hours,
+    @NotNull String address,
+    @NotNull String hours,
     @NotNull @Size(max = 1000) String story
-  ) {}
+  ) {
+    Input required() {
+      return new Input(
+        revision,
+        TextInput.required(name, 100),
+        contact,
+        email,
+        TextInput.required(address, 200),
+        TextInput.required(hours, 80),
+        story
+      );
+    }
+  }
 
   /**
    * 店舗の公開ページ。購入者・未ログインには、公開中の店舗と閉鎖予定（閉鎖中）の店舗だけを返す。
@@ -126,9 +139,10 @@ public class StoreService {
   }
 
   /** オーナーが、自分の組織に店舗を作る。申請や運営の審査は要らない。作った直後は非公開。 */
-  public Profile create(Input in) {
+  public Profile create(Input input) {
     OrganizationEntity organization = auth.requireOwnedOrganization();
-    String name = in.name().trim();
+    Input in = input.required();
+    String name = in.name();
     if (stores.existsByOrganizationIdAndName(organization.getId(), name)) throw new ApiException(
       409,
       "STORE_NAME_EXISTS",
@@ -146,12 +160,13 @@ public class StoreService {
     return view(stores.saveAndFlush(store));
   }
 
-  public Profile save(long id, Input in) {
+  public Profile save(long id, Input input) {
     auth.requireManager(id);
+    Input in = input.required();
     var s = require(id);
     requireNotClosed(s);
     if (s.getRevision() != in.revision()) throw new ApiException(409, "STORE_CHANGED", "店舗情報が更新されています。");
-    String name = in.name().trim();
+    String name = in.name();
     if (
       !name.equals(s.getName()) && stores.existsByOrganizationIdAndName(s.getOrganizationId(), name)
     ) throw new ApiException(409, "STORE_NAME_EXISTS", "同じ名前の店舗がすでにあります。");

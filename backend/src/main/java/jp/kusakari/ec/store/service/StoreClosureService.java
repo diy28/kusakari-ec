@@ -6,6 +6,7 @@ import jp.kusakari.ec.auth.AuthService;
 import jp.kusakari.ec.catalog.persistence.entity.StoreEntity;
 import jp.kusakari.ec.catalog.persistence.repository.StoreRepository;
 import jp.kusakari.ec.common.web.ApiException;
+import jp.kusakari.ec.common.web.TextInput;
 import jp.kusakari.ec.notification.persistence.entity.NotificationEntity;
 import jp.kusakari.ec.notification.service.NotificationService;
 import jp.kusakari.ec.store.persistence.repository.StoreMemberRepository;
@@ -70,8 +71,9 @@ public class StoreClosureService {
   }
 
   /** 運営が、閉鎖中の店舗の未完了の注文をまとめてキャンセルする。そのあと注文が残っていなければ閉鎖済みになる。 */
-  public int cancelOrders(long storeId, String reason) {
+  public int cancelOrders(long storeId, String input) {
     auth.requireAdmin();
+    String reason = TextInput.required(input, 500);
     StoreEntity store = lock(storeId);
     if (!store.isClosing()) throw new ApiException(
       409,

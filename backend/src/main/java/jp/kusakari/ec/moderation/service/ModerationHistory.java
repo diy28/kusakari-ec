@@ -72,7 +72,8 @@ public class ModerationHistory {
 
   /** 警告と停止は理由が必須。前後の空白を除いた理由を返す。 */
   public static String reasonFor(ModerationAction action, String reason) {
-    String trimmed = reason == null ? "" : reason.trim();
+    // strip() also removes full-width spaces, so a reason of spaces only is refused.
+    String trimmed = reason == null ? "" : reason.strip();
     if (action.requiresReason() && trimmed.isEmpty()) throw new ApiException(
       400,
       "REASON_REQUIRED",

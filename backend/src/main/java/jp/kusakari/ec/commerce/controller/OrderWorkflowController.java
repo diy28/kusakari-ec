@@ -19,7 +19,8 @@ public class OrderWorkflowController {
     @Pattern(regexp = "READY|COMPLETED") @NotNull String status
   ) {}
 
-  public record CancellationRequest(@NotBlank @Size(max = 500) String reason) {}
+  /** The reason is checked by the service after removing spaces, full-width ones included. */
+  public record CancellationRequest(@NotNull String reason) {}
 
   public record DecisionRequest(boolean approved, @NotNull @Size(max = 500) String reason) {}
 

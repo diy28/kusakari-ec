@@ -20,8 +20,8 @@ public class ProductRequest {
   @Size(max = 50)
   private String sku;
 
-  @NotBlank
-  @Size(max = 120)
+  /** Checked by the service after removing spaces, full-width ones included (at most 120 characters). */
+  @NotNull
   private String name;
 
   @NotNull
@@ -32,8 +32,8 @@ public class ProductRequest {
   @Size(max = 30)
   private String category;
 
-  @NotBlank
-  @Size(max = 5000)
+  /** Checked by the service after removing spaces, full-width ones included (at most 5000 characters). */
+  @NotNull
   private String description;
 
   @NotNull

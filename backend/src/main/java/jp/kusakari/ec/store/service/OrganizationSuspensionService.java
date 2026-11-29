@@ -6,6 +6,7 @@ import jp.kusakari.ec.auth.AuthService;
 import jp.kusakari.ec.catalog.persistence.entity.StoreEntity;
 import jp.kusakari.ec.catalog.persistence.repository.StoreRepository;
 import jp.kusakari.ec.common.web.ApiException;
+import jp.kusakari.ec.common.web.TextInput;
 import jp.kusakari.ec.notification.persistence.entity.NotificationEntity;
 import jp.kusakari.ec.notification.service.NotificationService;
 import jp.kusakari.ec.store.persistence.entity.OrganizationEntity;
@@ -56,8 +57,9 @@ public class OrganizationSuspensionService {
   }
 
   /** 受付を止める。未完了の注文がなければ、その場で停止になる。 */
-  public OrganizationView stopAccepting(long id, String reason) {
+  public OrganizationView stopAccepting(long id, String input) {
     auth.requireAdmin();
+    String reason = TextInput.required(input, 500);
     OrganizationEntity organization = lock(id);
     if (!OrganizationEntity.ACTIVE.equals(organization.status())) throw changed();
     organization.stopAccepting();
@@ -85,8 +87,9 @@ public class OrganizationSuspensionService {
   }
 
   /** 受付停止中の組織の未完了の注文をまとめてキャンセルする。そのあと注文が残っていなければ停止になる。 */
-  public OrganizationView cancelOrders(long id, String reason) {
+  public OrganizationView cancelOrders(long id, String input) {
     auth.requireAdmin();
+    String reason = TextInput.required(input, 500);
     OrganizationEntity organization = lock(id);
     if (!OrganizationEntity.NOT_ACCEPTING.equals(organization.status())) throw new ApiException(
       409,
